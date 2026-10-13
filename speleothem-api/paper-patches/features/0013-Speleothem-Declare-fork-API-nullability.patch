@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: libalpm64 <159192189+libalpm64@users.noreply.github.com>
+Date: Tue, 13 Oct 2026 06:47:55 -0400
+Subject: [PATCH] Speleothem: Declare fork API nullability
+
+
+diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
+index e922a0eefb03db5e33f3306aaea558b6ed61b42a..830860da9e78281b97f866d7d218dbcf780e9906 100644
+--- a/src/main/java/org/bukkit/Bukkit.java
++++ b/src/main/java/org/bukkit/Bukkit.java
+@@ -3047,7 +3047,7 @@ public final class Bukkit {
+     }
+ 
+     // Leaves start - Feature API
+-    public static org.leavesmc.leaves.plugin.FeatureManager getFeatureManager() {
++    public static @NotNull org.leavesmc.leaves.plugin.FeatureManager getFeatureManager() {
+         return server.getFeatureManager();
+     }
+     // Leaves end - Feature API
+diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
+index b841a56826aa64bb9450453e3c77e2c649724e01..b6f8b97fb6e60e6fe6ca6d2740f357a95b75ad4b 100644
+--- a/src/main/java/org/bukkit/Server.java
++++ b/src/main/java/org/bukkit/Server.java
+@@ -784,7 +784,7 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+      * @param save whether to save the chunks before unloading
+      * @param callback the callback to accept the result, true if successful, false otherwise
+      */
+-    public void unloadWorld(World world, boolean save, java.util.concurrent.CompletableFuture<Boolean> callback);
++    public void unloadWorld(@Nullable World world, boolean save, @NotNull java.util.concurrent.CompletableFuture<Boolean> callback);
+     // Luminol end
+ 
+     /**
+@@ -2787,11 +2787,11 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+     // Paper end - API to check if the server is sleeping
+ 
+     // Luminol start - Luminol Config API
+-    me.earthme.luminol.api.config.LuminolConfigsInstance getLuminolConfigs(String name);
++    @Nullable me.earthme.luminol.api.config.LuminolConfigsInstance getLuminolConfigs(@NotNull String name);
+     // Luminol end - Luminol Config API
+ 
+     // Leaves start - Feature API
+-    org.leavesmc.leaves.plugin.FeatureManager getFeatureManager();
++    @NotNull org.leavesmc.leaves.plugin.FeatureManager getFeatureManager();
+     // Leaves End - Feature API
+ 
+     // Folia start - region TPS API
+diff --git a/src/main/java/org/bukkit/World.java b/src/main/java/org/bukkit/World.java
+index bccb33456d84384bd90887822e16cbad65986106..dc9755db9bff4effa31a3848746aa4de022fe10b 100644
+--- a/src/main/java/org/bukkit/World.java
++++ b/src/main/java/org/bukkit/World.java
+@@ -4721,6 +4721,6 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
+     }
+ 
+     // Luminol start - Tick regions api
+-    me.earthme.luminol.api.ThreadedRegionizer getThreadedRegionizer();
++    @NotNull me.earthme.luminol.api.ThreadedRegionizer getThreadedRegionizer();
+     // Luminol end - Tick regions api
+ }

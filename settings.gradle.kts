@@ -1,6 +1,18 @@
 pluginManagement {
     val weightVersion: String by settings
 
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id in setOf(
+                    "moe.luminolmc.hyacinthusweight.patcher",
+                    "moe.luminolmc.hyacinthusweight.core"
+                )) {
+                // Bypass plugin markers that redirect to the retired MenthaMC repository.
+                useModule("moe.luminolmc.hyacinthusweight:hyacinthusweight-core:${requested.version ?: weightVersion}")
+            }
+        }
+    }
+
     repositories {
         gradlePluginPortal()
         mavenLocal()

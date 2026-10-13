@@ -1,6 +1,7 @@
 package me.earthme.luminol.api.config;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.List;
@@ -38,7 +39,7 @@ public interface LuminolConfigsInstance {
      * @param value the value to set
      * @return true if the key exists and value was set, false otherwise
      */
-    boolean setConfig(String key, Object value);
+    boolean setConfig(@NotNull String key, @NotNull Object value);
 
     /**
      * Saves all pending configuration changes to disk
@@ -50,7 +51,7 @@ public interface LuminolConfigsInstance {
      *
      * @param key the configuration key to reset
      */
-    void resetConfig(String key);
+    void resetConfig(@NotNull String key);
 
     /**
      * Gets the default value of a configuration as string
@@ -58,7 +59,7 @@ public interface LuminolConfigsInstance {
      * @param key the configuration key
      * @return the default value as string
      */
-    String getDefaultConfig(String key);
+    @NotNull String getDefaultConfig(@NotNull String key);
 
     /**
      * Gets the current value of a configuration as string
@@ -66,7 +67,7 @@ public interface LuminolConfigsInstance {
      * @param key the configuration key
      * @return the current value as string
      */
-    String getConfig(String key);
+    @NotNull String getConfig(@NotNull String key);
 
     /**
      * Gets the original (untransformed) value of a configuration
@@ -75,7 +76,7 @@ public interface LuminolConfigsInstance {
      * @param <T> the expected type of the value
      * @return the original configuration value
      */
-    <T> T getConfigOrigin(String key);
+    <T> @Nullable T getConfigOrigin(@NotNull String key);
 
     /**
      * Gets available suggestions for a configuration key
@@ -83,7 +84,7 @@ public interface LuminolConfigsInstance {
      * @param key the configuration key
      * @return array of suggestion strings, or null if no suggestions available
      */
-    String[] getConfigSuggestions(String key);
+    @Nullable String[] getConfigSuggestions(@NotNull String key);
 
     /**
      * Completes a partial configuration path by finding matching keys
@@ -91,7 +92,7 @@ public interface LuminolConfigsInstance {
      * @param partialPath the partial path to complete
      * @return list of possible completions
      */
-    List<String> completeConfigPath(String partialPath);
+    @NotNull List<String> completeConfigPath(@NotNull String partialPath);
 
     /**
      * Completes a partial configuration path with specific depth
@@ -100,7 +101,7 @@ public interface LuminolConfigsInstance {
      * @param dotIndex    the maximum number of dots (depth) in the result
      * @return list of possible completions
      */
-    List<String> completeConfigPath(String partialPath, int dotIndex);
+    @NotNull List<String> completeConfigPath(@NotNull String partialPath, int dotIndex);
 
     /**
      * Gets all configuration paths that start with the given prefix
@@ -108,14 +109,14 @@ public interface LuminolConfigsInstance {
      * @param currentPath the prefix to search for
      * @return list of matching configuration paths
      */
-    List<String> getAllConfigPaths(String currentPath);
+    @NotNull List<String> getAllConfigPaths(@NotNull String currentPath);
 
     /**
      * Gets all configuration data pairs without prefix filter
      *
      * @return set of all configuration data
      */
-    Set<ConfigDataPair> getAllData();
+    @NotNull Set<ConfigDataPair> getAllData();
 
     /**
      * Gets configuration data pairs filtered by prefix
@@ -123,14 +124,14 @@ public interface LuminolConfigsInstance {
      * @param prefix the prefix to filter by
      * @return set of matching configuration data
      */
-    Set<ConfigDataPair> getData(String prefix);
+    @NotNull Set<ConfigDataPair> getData(@NotNull String prefix);
 
     /**
      * Gets all configuration data pairs with full information (comments and suggestions)
      *
      * @return set of all configuration data with full details
      */
-    Set<ConfigDataPair> getAllDataFull();
+    @NotNull Set<ConfigDataPair> getAllDataFull();
 
     /**
      * Gets configuration data pairs with full information filtered by prefix
@@ -138,7 +139,7 @@ public interface LuminolConfigsInstance {
      * @param prefix the prefix to filter by
      * @return set of matching configuration data with full details
      */
-    Set<ConfigDataPair> getDataFull(String prefix);
+    @NotNull Set<ConfigDataPair> getDataFull(@NotNull String prefix);
 
     /**
      * Gets configuration data pairs with optional comments and suggestions
@@ -148,7 +149,7 @@ public interface LuminolConfigsInstance {
      * @param _withSuggestions whether to include suggestions
      * @return set of matching configuration data
      */
-    Set<ConfigDataPair> getData(String prefix, boolean _comment, boolean _withSuggestions);
+    @NotNull Set<ConfigDataPair> getData(@NotNull String prefix, boolean _comment, boolean _withSuggestions);
 
     /**
      * Gets configuration data pairs for specified keys
@@ -156,7 +157,7 @@ public interface LuminolConfigsInstance {
      * @param list list of configuration keys
      * @return set of configuration data for the specified keys
      */
-    Set<ConfigDataPair> getData(List<String> list);
+    @NotNull Set<ConfigDataPair> getData(@NotNull List<String> list);
 
     /**
      * Gets configuration data pairs with comments for specified keys
@@ -164,7 +165,7 @@ public interface LuminolConfigsInstance {
      * @param list list of configuration keys
      * @return set of configuration data with comments
      */
-    Set<ConfigDataPair> getDataWithComment(List<String> list);
+    @NotNull Set<ConfigDataPair> getDataWithComment(@NotNull List<String> list);
 
     /**
      * Gets configuration data pairs with full information for specified keys
@@ -172,7 +173,7 @@ public interface LuminolConfigsInstance {
      * @param list list of configuration keys
      * @return set of configuration data with full details
      */
-    Set<ConfigDataPair> getDataFull(List<String> list);
+    @NotNull Set<ConfigDataPair> getDataFull(@NotNull List<String> list);
 
     /**
      * Gets configuration data pairs for specified keys with optional features
@@ -182,7 +183,7 @@ public interface LuminolConfigsInstance {
      * @param _withSuggestions whether to include suggestions
      * @return set of configuration data
      */
-    Set<ConfigDataPair> getData(List<String> list, boolean _comment, boolean _withSuggestions);
+    @NotNull Set<ConfigDataPair> getData(@NotNull List<String> list, boolean _comment, boolean _withSuggestions);
 
     /**
      * Remove a configuration entry by its key.
@@ -190,7 +191,7 @@ public interface LuminolConfigsInstance {
      *
      * @param key the configuration key to remove
      */
-    void removeConfig(String key);
+    void removeConfig(@NotNull String key);
 
     /**
      * Remove multiple configuration entries by their keys.
@@ -199,5 +200,5 @@ public interface LuminolConfigsInstance {
      *
      * @param keys an array of configuration keys to remove
      */
-    void removeConfig(String[] keys);
+    void removeConfig(@NotNull String[] keys);
 }

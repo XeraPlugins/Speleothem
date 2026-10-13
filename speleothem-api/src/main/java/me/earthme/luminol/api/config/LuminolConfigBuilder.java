@@ -20,7 +20,7 @@ public interface LuminolConfigBuilder {
      * @param pack   the package path where configuration classes are located
      * @return a new {@link LuminolConfigsInstance}
      */
-    LuminolConfigsInstance of(
+    @NotNull LuminolConfigsInstance of(
             @NotNull ClassLoader loader,
             @NotNull String name,
             @NotNull String pack
@@ -35,7 +35,7 @@ public interface LuminolConfigBuilder {
      * @param pack   the package path where configuration classes are located
      * @return a new {@link LuminolConfigsInstance}
      */
-    LuminolConfigsInstance of(
+    @NotNull LuminolConfigsInstance of(
             @NotNull ClassLoader loader,
             @NotNull File base,
             @NotNull String name,
@@ -52,7 +52,7 @@ public interface LuminolConfigBuilder {
      * @param pack      the package path where configuration classes are located
      * @return a new {@link LuminolConfigsInstance}
      */
-    LuminolConfigsInstance of(
+    @NotNull LuminolConfigsInstance of(
             @NotNull ClassLoader loader,
             @NotNull File base,
             @NotNull String name,
@@ -71,7 +71,7 @@ public interface LuminolConfigBuilder {
      * @param pack         the package path where configuration classes are located
      * @return a new {@link LuminolConfigsInstance}
      */
-    LuminolConfigsInstance of(
+    @NotNull LuminolConfigsInstance of(
             @NotNull ClassLoader loader,
             @NotNull File base,
             @NotNull String name,
