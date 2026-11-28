@@ -8,10 +8,10 @@ As part of: Leaves (https://github.com/LeavesMC/Leaves/blob/4ade1001e4dd19c47d95
 Licensed under: GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html)
 
 diff --git a/net/minecraft/world/level/dimension/end/EnderDragonFight.java b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
-index 56648e26cdb0f5ba13db9bf5dc75d70bc911b1e7..8573c79bb5634c77407f58521222a3269761c21e 100644
+index 56648e26cdb0f5ba13db9bf5dc75d70bc911b1e7..3fd5f58645c5238f93b1e975f766ecc2a68e8d68 100644
 --- a/net/minecraft/world/level/dimension/end/EnderDragonFight.java
 +++ b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
-@@ -324,7 +324,67 @@ public class EnderDragonFight extends SavedData {
+@@ -324,7 +324,69 @@ public class EnderDragonFight extends SavedData {
          return false;
      }
  
@@ -36,6 +36,7 @@ index 56648e26cdb0f5ba13db9bf5dc75d70bc911b1e7..8573c79bb5634c77407f58521222a326
 +                                BlockPos blockPos = blockPatternMatch.getBlock(3, 3, 3).getPos();
 +                                if (this.exitPortalLocation == null) {
 +                                    this.exitPortalLocation = blockPos;
++                                    this.setDirty();
 +                                }
 +                                //No need to judge whether optimizing option is open
 +                                cachePortalChunkIteratorX = i;
@@ -51,19 +52,20 @@ index 56648e26cdb0f5ba13db9bf5dc75d70bc911b1e7..8573c79bb5634c77407f58521222a326
 +                if (cachePortalOriginIteratorY != -1) {
 +                    i = cachePortalOriginIteratorY;
 +                } else {
-+                    i = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.getLocation(BlockPos.ZERO)).getY();
++                    i = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, getPodiumLocation(this.origin)).getY();
 +                }
 +                boolean notFirstSearch = false;
 +                for (j = i; j >= 0; --j) {
 +                    BlockPattern.BlockPatternMatch result2 = null;
 +                    if (notFirstSearch) {
-+                        result2 = org.leavesmc.leaves.util.BlockPatternHelper.partialSearchAround(this.exitPortalPattern, this.level, new BlockPos(EndPodiumFeature.getLocation(BlockPos.ZERO).getY(), j, EndPodiumFeature.getLocation(BlockPos.ZERO).getZ()));
++                        result2 = org.leavesmc.leaves.util.BlockPatternHelper.partialSearchAround(this.exitPortalPattern, this.level, new BlockPos(getPodiumLocation(this.origin).getX(), j, getPodiumLocation(this.origin).getZ()));
 +                    } else {
-+                        result2 = this.exitPortalPattern.find(this.level, new BlockPos(EndPodiumFeature.getLocation(BlockPos.ZERO).getX(), j, EndPodiumFeature.getLocation(BlockPos.ZERO).getZ()));
++                        result2 = this.exitPortalPattern.find(this.level, new BlockPos(getPodiumLocation(this.origin).getX(), j, getPodiumLocation(this.origin).getZ()));
 +                    }
 +                    if (result2 != null) {
 +                        if (this.exitPortalLocation == null) {
 +                            this.exitPortalLocation = result2.getBlock(3, 3, 3).getPos();
++                            this.setDirty();
 +                        }
 +                        cachePortalOriginIteratorY = j;
 +                        return result2;
@@ -79,7 +81,7 @@ index 56648e26cdb0f5ba13db9bf5dc75d70bc911b1e7..8573c79bb5634c77407f58521222a326
          ChunkPos chunkOrigin = ChunkPos.containing(this.origin);
  
          for (int x = -8 + chunkOrigin.x(); x <= 8 + chunkOrigin.x(); x++) {
-@@ -631,8 +691,12 @@ public class EnderDragonFight extends SavedData {
+@@ -631,8 +693,12 @@ public class EnderDragonFight extends SavedData {
          }
          return false; // CraftBukkit - return value
      }

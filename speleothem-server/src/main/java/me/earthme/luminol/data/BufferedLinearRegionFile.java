@@ -712,27 +712,21 @@ public class BufferedLinearRegionFile implements IRegionFile {
         this.writeChunk(pos.x(), pos.z(), buf);
     }
 
-    // MCC 的玩意,这东西也用不上给Linear了()
+    // Linear region files have no sector header, so there is nothing to recalculate.
     @Override
-    public CompoundTag getOversizedData(int x, int z) {
-        return null;
+    public int moonrise$getRecalculateCount() {
+        return 0;
     }
 
     @Override
-    public boolean isOversized(int x, int z) {
+    public boolean moonrise$recalculateHeader() {
         return false;
     }
 
     @Override
-    public boolean recalculateHeader() {
-        return false;
+    public Boolean moonrise$tryRecalcHeader(final int expectedRecalcCount) {
+        return Boolean.FALSE;
     }
-
-    @Override
-    public void setOversized(int x, int z, boolean oversized) {
-
-    }
-    // MCC end
 
     @Override
     public MoonriseRegionFileIO.RegionDataController.WriteData moonrise$startWrite(CompoundTag data, ChunkPos pos) {

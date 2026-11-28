@@ -128,7 +128,7 @@ index bd4b488cdf7a386bc458fad2ae659b77e60962ad..269b25cb884f9605dd802d7fd2f2bd33
          }
          // Paper end - rewrite chunk system
 diff --git a/net/minecraft/world/level/chunk/storage/RegionFileStorage.java b/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
-index 7e815fee19ab2c283bf1fdc3d6a530d4101de3de..743d2fd433d835d2c158956f4f1638e3839358bf 100644
+index 7e815fee19ab2c283bf1fdc3d6a530d4101de3de..fa058c30b83dfa4eb5566ce2a649a62049aa49ce 100644
 --- a/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
 +++ b/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
 @@ -22,7 +22,7 @@ public class RegionFileStorage implements AutoCloseable, ca.spottedleaf.moonrise
@@ -241,7 +241,7 @@ index 7e815fee19ab2c283bf1fdc3d6a530d4101de3de..743d2fd433d835d2c158956f4f1638e3
      }
  
 -    private @Nullable RegionFile getRegionFile(final ChunkPos pos, final boolean create) throws IOException {
-+    private @Nullable abomination.IRegionFile getRegionFile(final ChunkPos pos, final boolean create) throws IOException { // Luminol - Configurable region file format
++    private abomination.@Nullable IRegionFile getRegionFile(final ChunkPos pos, final boolean create) throws IOException { // Luminol - Configurable region file format
          // Paper start - rewrite chunk system
          synchronized (this) {
              final long key = ChunkPos.pack(pos.x() >> REGION_SHIFT, pos.z() >> REGION_SHIFT);
