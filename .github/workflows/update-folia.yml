@@ -23,7 +23,7 @@ jobs:
         with:
           path: 'Folia'
           repository: "PaperMC/Folia"
-          ref: ver/26.2.x
+          ref: ver/26.3.x
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Get Folia Latest Commit Hash

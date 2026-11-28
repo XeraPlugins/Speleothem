@@ -5,10 +5,10 @@ Subject: [PATCH] Speleothem: Declare fork API nullability
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index e922a0eefb03db5e33f3306aaea558b6ed61b42a..830860da9e78281b97f866d7d218dbcf780e9906 100644
+index c36ec5f259c51cd2202db487eb089c1433ef6414..1866d514ba043c2b179bd019293efd68d54887fb 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -3047,7 +3047,7 @@ public final class Bukkit {
+@@ -3129,7 +3129,7 @@ public final class Bukkit {
      }
  
      // Leaves start - Feature API
@@ -18,10 +18,10 @@ index e922a0eefb03db5e33f3306aaea558b6ed61b42a..830860da9e78281b97f866d7d218dbcf
      }
      // Leaves end - Feature API
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index b841a56826aa64bb9450453e3c77e2c649724e01..b6f8b97fb6e60e6fe6ca6d2740f357a95b75ad4b 100644
+index a7f6eea220ffa00c26ce30ad9a5c42fd24d6aae6..9ae9663440cb81bd528066854e4b9cffc6e0fb57 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -784,7 +784,7 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -786,7 +786,7 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
       * @param save whether to save the chunks before unloading
       * @param callback the callback to accept the result, true if successful, false otherwise
       */
@@ -30,7 +30,7 @@ index b841a56826aa64bb9450453e3c77e2c649724e01..b6f8b97fb6e60e6fe6ca6d2740f357a9
      // Luminol end
  
      /**
-@@ -2787,11 +2787,11 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2863,11 +2863,11 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
      // Paper end - API to check if the server is sleeping
  
      // Luminol start - Luminol Config API
@@ -45,10 +45,10 @@ index b841a56826aa64bb9450453e3c77e2c649724e01..b6f8b97fb6e60e6fe6ca6d2740f357a9
  
      // Folia start - region TPS API
 diff --git a/src/main/java/org/bukkit/World.java b/src/main/java/org/bukkit/World.java
-index bccb33456d84384bd90887822e16cbad65986106..dc9755db9bff4effa31a3848746aa4de022fe10b 100644
+index ea35b72f79f591873a8903d01c210d461cabc2bb..2516cd1ab1e9f171ea0c0aa1c61a23a5a1571288 100644
 --- a/src/main/java/org/bukkit/World.java
 +++ b/src/main/java/org/bukkit/World.java
-@@ -4721,6 +4721,6 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
+@@ -4864,6 +4864,6 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
      }
  
      // Luminol start - Tick regions api

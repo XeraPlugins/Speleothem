@@ -8,10 +8,10 @@ A part of Leaf(https://github.com/Winds-Studio/Leaf/blob/edb0504069139beaa6f39ef
 License: https://github.com/Winds-Studio/Leaf/blob/edb0504069139beaa6f39efa4702370c2576b3fc/LICENSE.md
 
 diff --git a/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java b/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java
-index ceaf63c76272b2a11b92f877b9828e93ec79d47f..185f4448559064219338705927efe0b37795fa2e 100644
+index 310c0917fbae3f632cce9b391cbb02f584c06b70..3b3b05cc04c908920df0b7605880784258f0822b 100644
 --- a/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java
 +++ b/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java
-@@ -67,6 +67,14 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
+@@ -73,6 +73,14 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
          copyProfileProperties(resolvableProfile.partialProfile(), this.profile);
      }
  
@@ -26,7 +26,7 @@ index ceaf63c76272b2a11b92f877b9828e93ec79d47f..185f4448559064219338705927efe0b3
      @Override
      public boolean hasProperty(String property) {
          return profile.properties().containsKey(property);
-@@ -205,6 +213,14 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
+@@ -211,6 +219,14 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
          return clone;
      }
  
@@ -41,7 +41,7 @@ index ceaf63c76272b2a11b92f877b9828e93ec79d47f..185f4448559064219338705927efe0b3
      @Override
      public boolean isComplete() {
          return this.getId() != null && StringUtils.isNotBlank(this.getName());
-@@ -324,9 +340,10 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
+@@ -330,9 +346,10 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
          }
      }
  
@@ -54,7 +54,7 @@ index ceaf63c76272b2a11b92f877b9828e93ec79d47f..185f4448559064219338705927efe0b3
          return new GameProfile(
              uniqueId != null ? uniqueId : Util.NIL_UUID,
              name != null ? name : "",
-@@ -334,6 +351,11 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
+@@ -340,6 +357,11 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
          );
      }
  
@@ -66,7 +66,7 @@ index ceaf63c76272b2a11b92f877b9828e93ec79d47f..185f4448559064219338705927efe0b3
      private static ProfileProperty toBukkit(Property property) {
          return new ProfileProperty(property.name(), property.value(), property.signature());
      }
-@@ -346,6 +368,13 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
+@@ -352,6 +374,13 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
          return new Property(property.getName(), property.getValue(), property.getSignature());
      }
  

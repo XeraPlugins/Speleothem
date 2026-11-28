@@ -244,10 +244,10 @@ index 26422904751647a061397ce978bba752149003cd..884ed63dab16acca83fe8f421762f256
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 8cfa8a077ffc4b297f802a63f1d414ad004e45b7..d61f38fdf84830c2e94dee8dd7c9a0400ec07318 100644
+index 7e526a317f51d6062ca297e102f5443b1664e530..a10976aefb543c0230440104009ce078c11eb589 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -3110,6 +3110,13 @@ public final class CraftServer implements Server {
+@@ -3120,6 +3120,13 @@ public final class CraftServer implements Server {
      }
      // Luminol end - Config API
  
