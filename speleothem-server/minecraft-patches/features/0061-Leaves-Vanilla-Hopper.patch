@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MrHua269 <mrhua269@gmail.com>
+Date: Sat, 18 Apr 2026 12:04:49 +0800
+Subject: [PATCH] Leaves Vanilla Hopper
+
+A part from leaves
+
+Origin patch link: https://github.com/LeavesMC/Leaves/blob/master/leaves-server/minecraft-patches/features/0092-Vanilla-hopper.patch
+Origin license: https://github.com/LeavesMC/Leaves/blob/master/LICENSE.md
+
+diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+index d59a7524283f2e54629f6e170dc3c8c40c725998..52ef9e28080760d3f5be12732c216c5f3f9b98fc 100644
+--- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
+@@ -324,6 +324,23 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+         ItemStack movedItem = origItemStack;
+         final int originalItemCount = origItemStack.getCount();
+         final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
++        // Leaves start - fix vanilla hopper
++        if (movedItem.getCount() <= movedItemCount) {
++            if (!worldData.skipPullModeEventFire) {
++                movedItem = callPullMoveEvent(hopper, container, movedItem);
++                if (movedItem == null) { // cancelled
++                    origItemStack.setCount(originalItemCount);
++                    return true;
++                }
++            }
++            movedItem = origItemStack.copy();
++            final ItemStack remainingItem = addItem(container, hopper, container.removeItem(i, movedItemCount), null);
++            if (remainingItem.isEmpty()) {
++                container.setChanged();
++                return true;
++            }
++            container.setItem(i, movedItem);
++        } else {
+         movedItem.setCount(movedItemCount);
+ 
+         if (!worldData.skipPullModeEventFire) { // Folia - region threading
+@@ -353,6 +370,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+             return true;
+         }
+         origItemStack.setCount(originalItemCount);
++        } // Leaves end - fix vanilla hopper
+ 
+         Container updatedContainer = container;
+         if (container instanceof net.minecraft.world.CompoundContainer compoundContainer) {

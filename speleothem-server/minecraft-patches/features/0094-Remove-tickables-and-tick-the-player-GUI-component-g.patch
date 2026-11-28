@@ -1,0 +1,117 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: purpurcof <purpurcof@users.noreply.github.com>
+Date: Mon, 27 Jul 2026 12:00:00 +0300
+Subject: [PATCH] Remove tickables and tick the player GUI component globally
+
+Remove the unused MinecraftServer#tickables list and addTickable, moving
+the player GUI component tick into the regionized global tick (Folia PR
+
+diff --git a/io/papermc/paper/threadedregions/RegionizedServer.java b/io/papermc/paper/threadedregions/RegionizedServer.java
+index 914768ad87a71406b66c7772dda04d6503a8a28f..818e39b23c214d3714392a7e523a4ae8c0ddfbc9 100644
+--- a/io/papermc/paper/threadedregions/RegionizedServer.java
++++ b/io/papermc/paper/threadedregions/RegionizedServer.java
+@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.Packet;
+ import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.dedicated.DedicatedServer;
++import net.minecraft.server.gui.PlayerListComponent;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.network.ServerGamePacketListenerImpl;
+ import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+@@ -262,6 +263,7 @@ public final class RegionizedServer {
+         // player ping sample
+         // world global tick
+         // connection tick
++        // player gui component
+ 
+         // tick player ping sample
+         this.tickPlayerSample();
+@@ -278,6 +280,9 @@ public final class RegionizedServer {
+ 
+         // player list
+         MinecraftServer.getServer().getPlayerList().tick();
++
++        // player gui component
++        PlayerListComponent.tick();
+     }
+ 
+     private void tickPlayerSample() {
+diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
+index 567d2b332253bd327f427d8c17eba87737202092..d6b4133741fb260172a3a0c2abe8e89b8d57282b 100644
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -217,7 +217,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+     protected final PlayerDataStorage playerDataStorage;
+     private final SavedDataStorage savedDataStorage;
+     public final io.papermc.paper.world.MapDataCache mapDataCache = new io.papermc.paper.world.MapDataCache(this); // Paper - Unload unused map data
+-    private final List<Runnable> tickables = Lists.newArrayList();
++    // private final List<Runnable> tickables = Lists.newArrayList(); // Folia - region threading
+     // Paper - per-level GameRules
+     private MetricsRecorder metricsRecorder = InactiveMetricsRecorder.INSTANCE;
+     private Consumer<ProfileResults> onMetricsRecordingStopped = results -> this.stopRecordingMetrics();
+@@ -1996,9 +1996,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+ 
+         profiler.popPush("server gui refresh");
+ 
+-        if (false) for (Runnable tickable : this.tickables) { // Folia - region threading - TODO WTF is this?
+-            tickable.run();
+-        }
++        // Folia - region threading
+ 
+         profiler.popPush("send chunks");
+ 
+@@ -2048,7 +2046,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+     }
+ 
+     public void addTickable(final Runnable tickable) {
+-        this.tickables.add(tickable);
++        // Folia - region threading tickables are not supported
+     }
+ 
+     protected void setId(final String serverId) {
+diff --git a/net/minecraft/server/gui/PlayerListComponent.java b/net/minecraft/server/gui/PlayerListComponent.java
+index 37c9f983ae89c497f44a1b7967d741abf909e0a0..1d8bcdafe4db5d53b2ac114c615d1a9ebc739c52 100644
+--- a/net/minecraft/server/gui/PlayerListComponent.java
++++ b/net/minecraft/server/gui/PlayerListComponent.java
+@@ -3,25 +3,30 @@ package net.minecraft.server.gui;
+ import java.util.Vector;
+ import javax.swing.JList;
+ import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerPlayer;
+ 
+ public class PlayerListComponent extends JList<String> {
+-    private final MinecraftServer server;
+-    private int tickCount;
++    // Folia start - region threading
++    private static final java.util.concurrent.atomic.AtomicReference<PlayerListComponent> COMPONENT_REF = new java.util.concurrent.atomic.AtomicReference<>(null);
++    private static int TICK = 0;
+ 
+     public PlayerListComponent(final MinecraftServer server) {
+-        this.server = server;
+-        server.addTickable(this::tick);
++        COMPONENT_REF.set(this);
+     }
+ 
+-    public void tick() {
+-        if (this.tickCount++ % 20 == 0) {
+-            Vector<String> players = new Vector<>();
++    public static void tick() {
++        // if the component ref isn't set, the gui was never enabled
++        if (TICK++ % 20 != 0 || COMPONENT_REF.get() == null) return;
+ 
+-            for (int i = 0; i < this.server.getPlayerList().getPlayers().size(); i++) {
+-                players.add(this.server.getPlayerList().getPlayers().get(i).getGameProfile().name());
+-            }
++        final Vector<String> players = new java.util.Vector<>();
+ 
+-            this.setListData(players);
++        final java.util.List<ServerPlayer> playerList = MinecraftServer.getServer().getPlayerList().getPlayers();
++
++        for (final ServerPlayer entityPlayer : playerList) {
++            players.add(entityPlayer.gameProfile.name());
+         }
++
++        COMPONENT_REF.get().setListData(players);
+     }
++    // Folia end - region threading
+ }

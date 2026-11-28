@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: purpurcof <purpurcof@users.noreply.github.com>
+Date: Mon, 27 Jul 2026 12:00:00 +0300
+Subject: [PATCH] Canvas Check handleConnectionDisconnectOnNextTick in
+ regionized connection ticks
+
+Folia does not add the handleConnectionDisconnectOnNextTick check in its
+regionized connection tick loops, and keeps ticking connections that
+should be disconnected. Add it back so we match ServerConnectionListener.
+See PaperMC/Paper PR #13616, April 25th 2026.
+
+diff --git a/io/papermc/paper/threadedregions/RegionizedServer.java b/io/papermc/paper/threadedregions/RegionizedServer.java
+index 48c3e680b7c5c5d8b3c12cb549aa488c6ef2e2dd..914768ad87a71406b66c7772dda04d6503a8a28f 100644
+--- a/io/papermc/paper/threadedregions/RegionizedServer.java
++++ b/io/papermc/paper/threadedregions/RegionizedServer.java
+@@ -329,6 +329,18 @@ public final class RegionizedServer {
+                 continue;
+             }
+ 
++            // Canvas start - region threading
++
++            // see https://github.com/PaperMC/Paper/pull/13616, April 25th 2026
++
++            // Folia doesn't add this check, and keeps ticking the connection instead,
++            // add this back so we match ServerConnectionListener
++
++            if (conn.handleConnectionDisconnectOnNextTick) {
++                continue;
++            }
++            // Canvas end - region threading
++
+             try {
+                 conn.tick();
+             } catch (final Exception exception) {
+diff --git a/io/papermc/paper/threadedregions/RegionizedWorldData.java b/io/papermc/paper/threadedregions/RegionizedWorldData.java
+index 3e2072b189c0f0565b8847c584f72cb368743fd2..a19896de8cb8b9868bccb75cb68ebbc8afc3923f 100644
+--- a/io/papermc/paper/threadedregions/RegionizedWorldData.java
++++ b/io/papermc/paper/threadedregions/RegionizedWorldData.java
+@@ -650,6 +650,18 @@ public final class RegionizedWorldData {
+                 continue;
+             }
+ 
++            // Canvas start - region threading
++
++            // see https://github.com/PaperMC/Paper/pull/13616, April 25th 2026
++
++            // Folia doesn't add this check, and keeps ticking the connection instead,
++            // add this back so we match ServerConnectionListener
++
++            if (conn.handleConnectionDisconnectOnNextTick) {
++                continue;
++            }
++            // Canvas end - region threading
++
+             try {
+                 conn.tick();
+             } catch (final Exception exception) {
