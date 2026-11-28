@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: purpurcof <purpurcof@users.noreply.github.com>
+Date: Mon, 27 Jul 2026 12:00:00 +0300
+Subject: [PATCH] Mark RegionShutdownThread shutdown and check it in chat
+
+Add an IS_SHUTDOWN flag set at the start of the shutdown thread run, and
+use it in handleChat instead of server.isStopped() (Folia PR #461).
+
+diff --git a/io/papermc/paper/threadedregions/RegionShutdownThread.java b/io/papermc/paper/threadedregions/RegionShutdownThread.java
+index 591002c9fdb58b5ee9d54d092c913a9eee01e6ec..eb7a0f514d5364a0a387ecd3d69540adfca6a9dd 100644
+--- a/io/papermc/paper/threadedregions/RegionShutdownThread.java
++++ b/io/papermc/paper/threadedregions/RegionShutdownThread.java
+@@ -17,6 +17,11 @@ import java.util.concurrent.TimeUnit;
+ public class RegionShutdownThread extends ca.spottedleaf.moonrise.common.util.TickThread { // Luminol - Level schedulers - Make public
+ 
+     public static final Logger LOGGER = LogUtils.getClassLogger(); // Luminol - Level schedulers - Make public
++    private static volatile boolean IS_SHUTDOWN = false;
++
++    public static boolean isShutdown() {
++        return IS_SHUTDOWN;
++    }
+ 
+     public ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> shuttingDown; // Luminol - Level schedulers - Make public
+ 
+@@ -151,6 +156,7 @@ public class RegionShutdownThread extends ca.spottedleaf.moonrise.common.util.Ti
+ 
+     @Override
+     public void run() { // Luminol - Level hot unload apis - Make public
++        IS_SHUTDOWN = true;
+         // await scheduler termination
+         LOGGER.info("Awaiting scheduler termination for 60s...");
+         if (TickRegions.getScheduler().halt(true, TimeUnit.SECONDS.toNanos(60L))) {
+diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+index 0f2fff221c23b11ee11315e514bb6c5184e48be3..b5da8fd53986fe657d0a31b9e55f956f314cc646 100644
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -2472,7 +2472,7 @@ public class ServerGamePacketListenerImpl
+     public void handleChat(final ServerboundChatPacket packet) {
+         // CraftBukkit start - async chat
+         // SPIGOT-3638
+-        if (this.server.isStopped()) {
++        if (io.papermc.paper.threadedregions.RegionShutdownThread.isShutdown()) { // Folia - region threading
+             return;
+         }
+         // CraftBukkit end

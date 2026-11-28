@@ -1,0 +1,58 @@
+diff --git a/gradle.properties b/gradle.properties
+index 2fbd2b3..72aa28b 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,5 +1,5 @@
+ group = moe.luminolmc.hyacinthusweight
+-version = 2.0.15
++version = 2.0.16-speleothem
+ 
+ org.gradle.caching = true
+ org.gradle.configuration-cache = true
+diff --git a/hyacinthusweight-core/src/main/kotlin/io/papermc/paperweight/core/tasks/RunNestedBuild.kt b/hyacinthusweight-core/src/main/kotlin/io/papermc/paperweight/core/tasks/RunNestedBuild.kt
+index 71a75ee..c801b8d 100644
+--- a/hyacinthusweight-core/src/main/kotlin/io/papermc/paperweight/core/tasks/RunNestedBuild.kt
++++ b/hyacinthusweight-core/src/main/kotlin/io/papermc/paperweight/core/tasks/RunNestedBuild.kt
+@@ -68,11 +68,36 @@ abstract class RunNestedBuild : BaseTask() {
+ 
+         params.systemPropertiesArgs[PAPERWEIGHT_DEBUG] = System.getProperty(PAPERWEIGHT_DEBUG, "false")
+ 
+-        NestedRootBuildRunner::class.java.getDeclaredMethod(
+-            "runNestedRootBuild",
+-            String::class.java,
+-            StartParameterInternal::class.java,
+-            ServiceRegistry::class.java
+-        ).invoke(null, null, params, services)
++        val runner = NestedRootBuildRunner::class.java
++        // Gradle 9.7+ added a ClassPath parameter; prefer it, fall back to the old 3-arg form.
++        val classPathClass = try {
++            Class.forName("org.gradle.internal.classpath.ClassPath", false, runner.classLoader)
++        } catch (_: ClassNotFoundException) {
++            null
++        }
++        val fourArg = classPathClass?.let {
++            try {
++                runner.getDeclaredMethod(
++                    "runNestedRootBuild",
++                    String::class.java,
++                    StartParameterInternal::class.java,
++                    ServiceRegistry::class.java,
++                    it
++                )
++            } catch (_: NoSuchMethodException) {
++                null
++            }
++        }
++        if (fourArg != null) {
++            val emptyClassPath = classPathClass.getField("EMPTY").get(null)
++            fourArg.invoke(null, null, params, services, emptyClassPath)
++        } else {
++            runner.getDeclaredMethod(
++                "runNestedRootBuild",
++                String::class.java,
++                StartParameterInternal::class.java,
++                ServiceRegistry::class.java
++            ).invoke(null, null, params, services)
++        }
+     }
+ }

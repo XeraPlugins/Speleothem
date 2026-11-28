@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: libalpm64 <159192189+libalpm64@users.noreply.github.com>
+Date: Thu, 30 Jul 2026 13:44:50 -0400
+Subject: [PATCH] Speleothem: Allow overstacked items inside containers
+
+
+diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
+index 972e824c3f2989e8bf4e4c9336adbc108da744c6..bbe607dac0fbf2acd431509b300ccad729b30d06 100644
+--- a/net/minecraft/world/item/ItemStack.java
++++ b/net/minecraft/world/item/ItemStack.java
+@@ -324,14 +324,7 @@ public final class ItemStack implements DataComponentHolder, ItemInstance, Chang
+     }
+ 
+     private static DataResult<?> validateContainedItemSizes(final Iterable<? extends ItemInstance> items) {
+-        for (ItemInstance item : items) {
+-            int itemCount = item.count();
+-            int maxStackSize = item.getMaxStackSize();
+-            if (itemCount > maxStackSize) {
+-                return DataResult.error(() -> "Item stack with count of " + itemCount + " was larger than maximum: " + maxStackSize);
+-            }
+-        }
+-
++        // Speleothem - Allow overstacked items inside containers
+         return DataResult.success(Unit.INSTANCE);
+     }
+ 

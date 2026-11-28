@@ -47,6 +47,9 @@ jobs:
       - name: Configure Git User Details
         run: git config --global user.email "159192189+libalpm64@users.noreply.github.com" && git config --global user.name "Speleothem CI"
 
+      - name: Build Patched Hyacinthusweight
+        run: ./scripts/build_hyacinthusweight.sh
+
       - name: Build All
         run: chmod 755 ./scripts/setup_and_build.sh && ./scripts/setup_and_build.sh
 

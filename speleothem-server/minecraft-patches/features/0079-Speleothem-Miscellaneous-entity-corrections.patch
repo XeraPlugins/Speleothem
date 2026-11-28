@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: libalpm64 <159192189+libalpm64@users.noreply.github.com>
+Date: Wed, 29 Jul 2026 10:34:20 -0400
+Subject: [PATCH] Speleothem: Miscellaneous entity corrections
+
+
+diff --git a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
+index 39d162c6085ed3114795b34c807bb67d468f3aaf..34c7eccc754263661c5589611beae9d8a146cf26 100644
+--- a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
++++ b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
+@@ -411,6 +411,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
+ 
+     protected void moveAlongTrack(final ServerLevel level) {
+         this.behavior.moveAlongTrack(level);
++        if (this.getVehicle() == null && this.isVehicle()) this.repositionAllPassengers(false); // Speleothem - position consistency
+     }
+ 
+     protected void comeOffTrack(final ServerLevel level) {

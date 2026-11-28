@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: libalpm64 <159192189+libalpm64@users.noreply.github.com>
+Date: Sun, 25 Oct 2026 12:00:00 +0900
+Subject: [PATCH] Speleothem: Adjust entity equipment handling
+
+
+diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
+index 19cf08b865de8936213fbac896a1d87047cb81b1..054844c5104397da5668b04b4b4e6ee74c8ba2eb 100644
+--- a/net/minecraft/world/entity/Mob.java
++++ b/net/minecraft/world/entity/Mob.java
+@@ -1085,6 +1085,11 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+ 
+         this.droppedEquipmentSlots.clear(); // Paper
+         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
++            // Speleothem start - entity equipment handling
++            if (slot == EquipmentSlot.MAINHAND && this instanceof net.minecraft.world.entity.animal.allay.Allay) {
++                continue;
++            }
++            // Speleothem end - entity equipment handling
+             ItemStack itemStack = this.getItemBySlot(slot);
+             // Paper start
+             if (this.guaranteedToDropUndamaged(slot)) {

@@ -1,0 +1,90 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Libalpm64 <libalpm@proton.me>
+Date: Mon, 2 Mar 2026 00:00:00 +0000
+Subject: [PATCH] Speleothem: Add secure seed V2 with Blake3
+
+
+diff --git a/net/minecraft/world/level/levelgen/RandomState.java b/net/minecraft/world/level/levelgen/RandomState.java
+index 85ea3ec73fb5474b000d6bc50eddbb8c06d09f49..622178c6d7cb1f9b8789b28b7ce6ead28bc74d0e 100644
+--- a/net/minecraft/world/level/levelgen/RandomState.java
++++ b/net/minecraft/world/level/levelgen/RandomState.java
+@@ -27,6 +27,8 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
+ public final class RandomState {
+     private static final int MAX_BUFFER_POOLS = 16;
+     private static final int MAX_BUFFER_AGE_TICKS = 20;
++    private static final Identifier AQUIFER_RANDOM = Identifier.withDefaultNamespace("aquifer"); // Speleothem - Add secure seed V2 with Blake3
++    private static final Identifier ORE_RANDOM = Identifier.withDefaultNamespace("ore"); // Speleothem - Add secure seed V2 with Blake3
+     private final long seed;
+     private final PositionalRandomFactory random;
+     private final HolderGetter<NormalNoise> noises;
+@@ -37,6 +39,10 @@ public final class RandomState {
+     private final DensityFunctionCompiler densityFunctionCompiler;
+     private final ReentrantLock densityBufferPoolLock = new ReentrantLock();
+     private final List<DensityBufferPool> densityBufferPools = new ArrayList<>(16);
++    // Speleothem start - Add secure seed V2 with Blake3
++    private final PositionalRandomFactory secureAquiferRandom;
++    private final PositionalRandomFactory secureOreRandom;
++    // Speleothem end - Add secure seed V2 with Blake3
+ 
+     public static RandomState create(final HolderGetter<NormalNoise> noises, final long seed, final NoiseGeneratorSettings settings) {
+         return create(noises, seed, settings.useLegacyRandomSource(), settings.defaultBlock(), settings.seaLevel(), settings.noiseRouter());
+@@ -63,7 +69,21 @@ public final class RandomState {
+     ) {
+         WorldgenRandom.Algorithm randomAlgorithm = useLegacyRandom ? WorldgenRandom.Algorithm.LEGACY : WorldgenRandom.Algorithm.XOROSHIRO;
+         this.seed = seed;
+-        this.random = randomAlgorithm.newInstance(seed).forkPositional();
++        // this.random = randomAlgorithm.newInstance(seed).forkPositional(); // Speleothem - Add secure seed V2 with Blake3
++        // Speleothem start - Add secure seed V2 with Blake3
++        final boolean secureSeedV2 = me.earthme.luminol.config.modules.function.SecureSeedConfig.enabled && me.earthme.luminol.config.modules.function.SecureSeedConfig.version == 2;
++        final long[] secureWorldSeed = secureSeedV2 ? su.plo.matter.HashingV2.expandLevelSeedTo1024Bits(seed) : null;
++        final long terrainSeed = secureSeedV2 ? su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.BASE_TERRAIN) : seed;
++        this.random = randomAlgorithm.newInstance(terrainSeed).forkPositional();
++        if (secureSeedV2) {
++            this.secureAquiferRandom = randomAlgorithm.newInstance(su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.AQUIFER)).forkPositional();
++            this.secureOreRandom = randomAlgorithm.newInstance(su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.ORE)).forkPositional();
++        } else {
++            this.secureAquiferRandom = null;
++            this.secureOreRandom = null;
++        }
++        final long endIslandSeed = secureSeedV2 ? su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.SURFACE) : seed;
++        // Speleothem end - Add secure seed V2 with Blake3
+         this.noises = noises;
+         this.router = router;
+         this.noiseInstances = new ConcurrentHashMap<>();
+@@ -72,6 +92,12 @@ public final class RandomState {
+         this.densityFunctionCompiler = new DensityFunctionCompiler(
+             new DensityFunction.CompileContext() {
+                 private RandomSource newLegacyInstance(final long seedOffset) {
++                    // Speleothem start - Add secure seed V2 with Blake3
++                    if (secureSeedV2) {
++                        long climateSeed = su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.CLIMATE);
++                        return new su.plo.matter.WorldgenCryptoRandom(0, 0, su.plo.matter.Globals.Salt.UNDEFINED, climateSeed + seed);
++                    }
++                    // Speleothem end - Add secure seed V2 with Blake3
+                     return new LegacyRandomSource(seed + seedOffset);
+                 }
+ 
+@@ -93,7 +119,7 @@ public final class RandomState {
+ 
+                 @Override
+                 public RandomSource createEndIslandRandom() {
+-                    return new LegacyRandomSource(seed);
++                    return new LegacyRandomSource(endIslandSeed); // Speleothem - Add secure seed V2 with Blake3
+                 }
+             }
+         );
+@@ -122,6 +148,14 @@ public final class RandomState {
+     }
+ 
+     public PositionalRandomFactory getOrCreateRandomFactory(final Identifier name) {
++        // Speleothem start - Add secure seed V2 with Blake3
++        if (this.secureAquiferRandom != null && name.equals(AQUIFER_RANDOM)) {
++            return this.secureAquiferRandom;
++        }
++        if (this.secureOreRandom != null && name.equals(ORE_RANDOM)) {
++            return this.secureOreRandom;
++        }
++        // Speleothem end - Add secure seed V2 with Blake3
+         return this.positionalRandoms.computeIfAbsent(name, key -> this.random.fromHashOf(name).forkPositional());
+     }
+ 

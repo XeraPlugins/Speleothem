@@ -761,19 +761,20 @@ public class LinearRegionFile implements IRegionFile {
         return (int) (System.currentTimeMillis() / 1000L);
     }
 
-    public boolean recalculateHeader() {
+    // Linear region files have no sector header, so there is nothing to recalculate.
+    @Override
+    public int moonrise$getRecalculateCount() {
+        return 0;
+    }
+
+    @Override
+    public boolean moonrise$recalculateHeader() {
         return false;
     }
 
-    public void setOversized(int x, int z, boolean something) {
-    }
-
-    public CompoundTag getOversizedData(int x, int z) throws IOException {
-        return null;
-    }
-
-    public boolean isOversized(int x, int z) {
-        return false;
+    @Override
+    public Boolean moonrise$tryRecalcHeader(final int expectedRecalcCount) {
+        return Boolean.FALSE;
     }
 
     public Path getPath() {

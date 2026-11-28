@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: libalpm64 <159192189+libalpm64@users.noreply.github.com>
+Date: Mon, 3 Aug 2026 01:42:49 -0400
+Subject: [PATCH] Speleothem: Optimize chunk decoration and NBT write hot paths
+
+
+diff --git a/net/minecraft/nbt/CompoundTag.java b/net/minecraft/nbt/CompoundTag.java
+index f9eb0c985fe67df8acb5a933ed7a66f3af40b5f2..dffbabe02c0cc7489d46e71d6a9c2ce150f01178 100644
+--- a/net/minecraft/nbt/CompoundTag.java
++++ b/net/minecraft/nbt/CompoundTag.java
+@@ -197,9 +197,8 @@ public final class CompoundTag implements Tag {
+ 
+     @Override
+     public void write(final DataOutput output) throws IOException {
+-        for (String key : this.tags.keySet()) {
+-            Tag tag = this.tags.get(key);
+-            writeNamedTag(key, tag, output);
++        for (Map.Entry<String, Tag> entry : this.tags.entrySet()) { // Speleothem - iterate entries, avoids double map lookup
++            writeNamedTag(entry.getKey(), entry.getValue(), output);
+         }
+ 
+         output.writeByte(0);
+diff --git a/net/minecraft/world/level/chunk/ChunkGenerator.java b/net/minecraft/world/level/chunk/ChunkGenerator.java
+index 366776ff631fca7dc6e3f7457facb39c8cc6ad9c..b28f5cb940617e5d0a071ccc803f8a618972fee4 100644
+--- a/net/minecraft/world/level/chunk/ChunkGenerator.java
++++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
+@@ -92,6 +92,8 @@ public abstract class ChunkGenerator {
+         .dispatchStable(ChunkGenerator::codec, Function.identity());
+     protected final BiomeSource biomeSource;
+     private final Supplier<List<FeatureSorter.StepFeatureData>> featuresPerStep;
++    private volatile Map<Integer, List<Structure>> cachedStructuresByStep; // Speleothem - memoize per-chunk structure grouping
++    private volatile Registry<Structure> cachedStructuresByStepRegistry; // Speleothem - memoize per-chunk structure grouping
+     public final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter;
+ 
+     public ChunkGenerator(final BiomeSource biomeSource) {
+@@ -386,8 +388,12 @@ public abstract class ChunkGenerator {
+             SectionPos sectionPos = SectionPos.of(centerPos, level.getMinSectionY());
+             BlockPos origin = sectionPos.origin();
+             Registry<Structure> structuresRegistry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+-            Map<Integer, List<Structure>> structuresByStep = structuresRegistry.stream()
+-                .collect(Collectors.groupingBy(structure -> structure.step().ordinal()));
++            Map<Integer, List<Structure>> structuresByStep = this.cachedStructuresByStep;
++            if (structuresByStep == null || this.cachedStructuresByStepRegistry != structuresRegistry) {
++                structuresByStep = structuresRegistry.stream().collect(Collectors.groupingBy(structure -> structure.step().ordinal()));
++                this.cachedStructuresByStep = structuresByStep;
++                this.cachedStructuresByStepRegistry = structuresRegistry;
++            }
+             List<FeatureSorter.StepFeatureData> featureList = this.featuresPerStep.get();
+             // Leaf start - Matter - Secure Seed
+             WorldgenRandom random = me.earthme.luminol.config.modules.function.SecureSeedConfig.enabled

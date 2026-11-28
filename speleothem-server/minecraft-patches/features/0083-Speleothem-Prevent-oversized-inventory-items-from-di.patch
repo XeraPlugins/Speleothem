@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: libalpm64 <159192189+libalpm64@users.noreply.github.com>
+Date: Thu, 6 Aug 2026 02:18:54 -0400
+Subject: [PATCH] Speleothem: Prevent oversized inventory items from
+ disconnecting players
+
+
+diff --git a/net/minecraft/network/protocol/game/ClientboundContainerSetSlotPacket.java b/net/minecraft/network/protocol/game/ClientboundContainerSetSlotPacket.java
+index 1879ed63e5bf1d39756e69b1943a72c0769fcfe7..19deee802af33aaf42bec3f2948539e38e4c5bbd 100644
+--- a/net/minecraft/network/protocol/game/ClientboundContainerSetSlotPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundContainerSetSlotPacket.java
+@@ -36,6 +36,19 @@ public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacke
+         ItemStack.OPTIONAL_STREAM_CODEC.encode(output, this.itemStack);
+     }
+ 
++    // Speleothem start - oversized item fallback
++    @Override
++    public boolean hasLargePacketFallback() {
++        return !this.itemStack.isEmpty();
++    }
++
++    @Override
++    public boolean packetTooLarge(final net.minecraft.network.Connection connection) {
++        connection.send(new ClientboundContainerSetSlotPacket(this.containerId, this.stateId, this.slot, ItemStack.EMPTY));
++        return true;
++    }
++    // Speleothem end - oversized item fallback
++
+     @Override
+     public PacketType<ClientboundContainerSetSlotPacket> type() {
+         return GamePacketTypes.CLIENTBOUND_CONTAINER_SET_SLOT;
