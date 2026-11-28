@@ -3,7 +3,7 @@
 # (scripts/hyacinthusweight-gradle-9.7.patch) and publishes it to mavenLocal.
 # Remove once upstream hyacinthusweight ships a release that supports Gradle 9.7+.
 set -euo pipefail
-HW_COMMIT=9c30279c
+HW_COMMIT=9c30279f12d6c21b3a1c1599092f0ce1b169a3e2
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${HW_WORK_DIR:-$ROOT/.gradle/hyacinthusweight-src}"
 rm -rf "$WORK"
